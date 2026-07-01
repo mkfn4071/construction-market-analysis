@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autonomous Heavy Equipment — Construction & Excavation Automation Analysis</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #161b27;
+    --bg3: #1e2435;
+    --border: #2a3145;
+    --accent: #f59e0b;
+    --accent2: #3b82f6;
+    --accent3: #10b981;
+    --accent4: #8b5cf6;
+    --accent5: #ef4444;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --card-radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; color: var(--accent); }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0f1117 0%, #1a2540 50%, #0f1117 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 24px 32px;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .header-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { font-size: 2rem; }
+  .logo h1 { font-size: 1.3rem; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; }
+  .logo p { font-size: 0.75rem; color: var(--muted); }
+  .header-badge { background: var(--accent); color: #000; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+
+  /* HERO STATS */
+  .hero {
+    background: linear-gradient(180deg, #1a2540 0%, var(--bg) 100%);
+    padding: 48px 32px 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-inner { max-width: 1400px; margin: 0 auto; }
+  .hero h2 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero p { color: var(--muted); font-size: 1rem; max-width: 680px; margin-bottom: 32px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .stat-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 20px; position: relative; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent-color, var(--accent)); }
+  .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .stat-value { font-size: 1.8rem; font-weight: 800; color: var(--accent-color, var(--accent)); }
+  .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  /* NAV TABS */
+  .tabs-wrap { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 32px; position: sticky; top: 78px; z-index: 90; overflow-x: auto; }
+  .tabs { max-width: 1400px; margin: 0 auto; display: flex; gap: 2px; }
+  .tab-btn { padding: 14px 18px; font-size: 0.82rem; font-weight: 600; color: var(--muted); background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN CONTENT */
+  main { max-width: 1400px; margin: 0 auto; padding: 32px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .section-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+  .section-subtitle { color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; }
+
+  /* PRODUCT GRID */
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; }
+  .product-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: var(--card-radius);
+    padding: 22px; transition: border-color 0.2s, transform 0.2s;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .product-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .pc-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .pc-title { font-size: 1rem; font-weight: 700; }
+  .pc-company { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .badge { display: inline-block; font-size: 0.68rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .badge-green { background: rgba(16,185,129,0.15); color: var(--accent3); }
+  .badge-blue { background: rgba(59,130,246,0.15); color: var(--accent2); }
+  .badge-amber { background: rgba(245,158,11,0.15); color: var(--accent); }
+  .badge-purple { background: rgba(139,92,246,0.15); color: var(--accent4); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--accent5); }
+  .pc-desc { font-size: 0.84rem; color: var(--muted); }
+  .pc-rows { display: flex; flex-direction: column; gap: 8px; }
+  .pc-row { display: flex; gap: 8px; align-items: flex-start; font-size: 0.82rem; }
+  .pc-row-label { font-weight: 600; color: var(--text); min-width: 90px; flex-shrink: 0; }
+  .pc-row-val { color: var(--muted); flex: 1; }
+  .pc-row-val.green { color: var(--accent3); font-weight: 600; }
+  .pc-row-val.amber { color: var(--accent); font-weight: 600; }
+  .pc-footer { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); }
+  .pc-link { font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px; color: var(--accent2); font-weight: 600; }
+  .pc-link::before { content: '↗'; }
+
+  /* CATEGORY FILTER */
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .filter-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: none; color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .filter-btn:hover, .filter-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: var(--card-radius); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th { background: var(--bg3); color: var(--accent); font-weight: 600; text-align: left; padding: 12px 16px; white-space: nowrap; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 16px; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg3); color: var(--text); }
+  td strong { color: var(--text); }
+  td a { color: var(--accent2); }
+
+  /* TIMELINE */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 20px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .tl-item:last-child { border-bottom: none; }
+  .tl-date { min-width: 110px; font-size: 0.78rem; font-weight: 700; color: var(--accent); padding-top: 2px; }
+  .tl-content { flex: 1; }
+  .tl-co { font-weight: 700; font-size: 0.9rem; }
+  .tl-desc { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+
+  /* MARKET SECTION */
+  .market-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 32px; }
+  .market-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 22px; }
+  .market-card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+  .market-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+  .market-row:last-child { border-bottom: none; }
+  .market-row-label { color: var(--muted); }
+  .market-row-val { font-weight: 700; color: var(--text); }
+  .progress-bar { width: 100%; height: 6px; background: var(--bg3); border-radius: 3px; margin-top: 5px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+
+  /* DRIVER CARDS */
+  .driver-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .driver-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 18px; }
+  .driver-card h3 { font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .driver-card .impact { font-size: 1.1rem; font-weight: 800; }
+  .driver-card p { font-size: 0.8rem; color: var(--muted); }
+  .impact-pos { color: var(--accent3); }
+  .impact-neg { color: var(--accent5); }
+
+  /* ROI SECTION */
+  .roi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  .roi-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 22px; }
+  .roi-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .roi-item { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 0.82rem; }
+  .roi-item .bullet { color: var(--accent3); font-size: 1rem; margin-top: 1px; flex-shrink: 0; }
+  .roi-item span { color: var(--muted); }
+  .roi-item span strong { color: var(--text); }
+
+  /* REGS */
+  .reg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+  .reg-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 22px; }
+  .reg-card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; color: var(--accent2); }
+  .reg-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+  .reg-item:last-child { border-bottom: none; }
+  .reg-item strong { color: var(--text); display: block; margin-bottom: 3px; }
+  .reg-item span { color: var(--muted); }
+
+  /* SEARCH */
+  .search-wrap { margin-bottom: 24px; }
+  .search-input { width: 100%; max-width: 500px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; color: var(--text); font-size: 0.88rem; outline: none; transition: border-color 0.2s; }
+  .search-input::placeholder { color: var(--muted); }
+  .search-input:focus { border-color: var(--accent2); }
+
+  /* FOOTER */
+  footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 24px 32px; text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 48px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    header { padding: 16px; }
+    .hero { padding: 24px 16px; }
+    .tabs-wrap { padding: 0 16px; }
+    main { padding: 16px; }
+    .product-grid { grid-template-columns: 1fr; }
+    .hero h2 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🏗️</div>
+      <div>
+        <h1>ConstructionAI Watch</h1>
+        <p>Autonomous Heavy Equipment Intelligence Report</p>
+      </div>
+    </div>
+    <span class="header-badge">Updated June 30, 2026</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h2>Automating the Job Site</h2>
+    <p>Comprehensive analysis of autonomous and semi-autonomous heavy equipment for excavation, grading, hauling, surveying, and construction — products, pricing, and business cases.</p>
+    <div class="stat-grid">
+      <div class="stat-card" style="--accent-color: #f59e0b">
+        <div class="stat-label">Market Size 2025</div>
+        <div class="stat-value">$5.31B</div>
+        <div class="stat-sub">Autonomous construction equipment</div>
+      </div>
+      <div class="stat-card" style="--accent-color: #3b82f6">
+        <div class="stat-label">Projected 2030</div>
+        <div class="stat-value">$9.49B</div>
+        <div class="stat-sub">12.32% CAGR 2025–2030</div>
+      </div>
+      <div class="stat-card" style="--accent-color: #10b981">
+        <div class="stat-label">Semi-Autonomous Share</div>
+        <div class="stat-value">69.75%</div>
+        <div class="stat-sub">of 2024 market revenue</div>
+      </div>
+      <div class="stat-card" style="--accent-color: #8b5cf6">
+        <div class="stat-label">Komatsu AHS Fleet</div>
+        <div class="stat-value">600+</div>
+        <div class="stat-sub">Autonomous trucks globally deployed</div>
+      </div>
+      <div class="stat-card" style="--accent-color: #ef4444">
+        <div class="stat-label">Worker Gap by 2026</div>
+        <div class="stat-value">2.2M</div>
+        <div class="stat-sub">Projected shortage in North America</div>
+      </div>
+      <div class="stat-card" style="--accent-color: #10b981">
+        <div class="stat-label">Bedrock Robotics Valuation</div>
+        <div class="stat-value">$1.75B</div>
+        <div class="stat-sub">Ex-Waymo team; $350M+ raised by Feb 2026</div>
+      </div>
+      <div class="stat-card" style="--accent-color: #3b82f6">
+        <div class="stat-label">Cat Autonomous Fleet</div>
+        <div class="stat-value">11B+</div>
+        <div class="stat-sub">Tonnes moved; Level 4 announced CES 2026</div>
+      </div>
+      <div class="stat-card" style="--accent-color: #f59e0b">
+        <div class="stat-label">Built Robotics Safe Hours</div>
+        <div class="stat-value">30,000+</div>
+        <div class="stat-sub">Hours with zero jobsite injuries</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('products')">🔩 Products & Solutions</button>
+    <button class="tab-btn" onclick="showTab('pricing')">💰 Pricing Comparison</button>
+    <button class="tab-btn" onclick="showTab('roi')">📈 Business Cases</button>
+    <button class="tab-btn" onclick="showTab('landscape')">🚀 Startups & M&A</button>
+    <button class="tab-btn" onclick="showTab('market')">📊 Market Analysis</button>
+    <button class="tab-btn" onclick="showTab('timeline')">🕐 Recent Developments</button>
+    <button class="tab-btn" onclick="showTab('regulatory')">⚖️ Regulatory</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- PRODUCTS TAB -->
+  <section class="section active" id="section-products">
+    <div class="search-wrap">
+      <input type="text" class="search-input" placeholder="Search products, companies, technologies..." id="productSearch" oninput="filterProducts()">
+    </div>
+    <div class="filter-bar" id="categoryFilters">
+      <button class="filter-btn active" data-cat="all" onclick="setCategory('all', this)">All Categories</button>
+      <button class="filter-btn" data-cat="excavator" onclick="setCategory('excavator', this)">⛏️ Excavators</button>
+      <button class="filter-btn" data-cat="dozer" onclick="setCategory('dozer', this)">🚜 Bulldozers</button>
+      <button class="filter-btn" data-cat="grader" onclick="setCategory('grader', this)">📐 Grade Control</button>
+      <button class="filter-btn" data-cat="hauling" onclick="setCategory('hauling', this)">🚛 Hauling / AHS</button>
+      <button class="filter-btn" data-cat="compaction" onclick="setCategory('compaction', this)">🔄 Compaction</button>
+      <button class="filter-btn" data-cat="drone" onclick="setCategory('drone', this)">🛸 Drone Surveying</button>
+      <button class="filter-btn" data-cat="startup" onclick="setCategory('startup', this)">🚀 Startups & AI</button>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+  </section>
+
+  <!-- PRICING TAB -->
+  <section class="section" id="section-pricing">
+    <div class="section-title">Pricing Comparison</div>
+    <div class="section-subtitle">Representative cost ranges — most autonomous equipment pricing is negotiated; contact vendors for current quotes. (est.) = market estimate only.</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Company</th>
+            <th>Category</th>
+            <th>Deployment Model</th>
+            <th>Approximate Cost</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody id="pricingTable"></tbody>
+      </table>
+    </div>
+    <p style="font-size:0.78rem; color: var(--muted); margin-top: 12px;">* All prices as of mid-2026. Enterprise contracts for AHS systems are custom-negotiated. Grade control systems are most widely quoted publicly. Contact vendors for definitive pricing.</p>
+  </section>
+
+  <!-- ROI / BUSINESS CASES TAB -->
+  <section class="section" id="section-roi">
+    <div class="section-title">Business Cases & ROI</div>
+    <div class="section-subtitle">Evidence-backed productivity, cost savings, and safety improvements from deployed autonomous equipment.</div>
+    <div class="roi-grid" id="roiGrid"></div>
+  </section>
+
+  <!-- STARTUPS & M&A TAB -->
+  <section class="section" id="section-landscape">
+    <div class="section-title">Startup Landscape &amp; M&amp;A Activity</div>
+    <div class="section-subtitle">Company funding status, acquisitions, and shutdowns as of June 2026. The sector is consolidating fast — verified via Crunchbase, Business Wire, TechCrunch, and company sources.</div>
+
+    <h3 style="margin: 8px 0 16px; font-size: 1rem; color: var(--accent5);">⚠️ Major Status Changes</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Company</th><th>Event</th><th>Details</th><th>Date</th></tr>
+        </thead>
+        <tbody id="maTable"></tbody>
+      </table>
+    </div>
+
+    <h3 style="margin: 32px 0 16px; font-size: 1rem; color: var(--accent3);">🚀 Funding &amp; Company Status</h3>
+    <div class="product-grid" id="startupGrid"></div>
+  </section>
+
+  <!-- MARKET ANALYSIS TAB -->
+  <section class="section" id="section-market">
+    <div class="section-title">Market Analysis</div>
+    <div class="section-subtitle">Market structure, growth drivers, and restraints. Source: Mordor Intelligence 2025.</div>
+    <div class="market-grid" id="marketGrid"></div>
+
+    <h3 style="margin: 32px 0 16px; font-size: 1rem; color: var(--accent);">Growth Drivers</h3>
+    <div class="driver-grid" id="driversGrid"></div>
+
+    <h3 style="margin: 32px 0 16px; font-size: 1rem; color: var(--accent5);">Market Restraints</h3>
+    <div class="driver-grid" id="restraintsGrid"></div>
+  </section>
+
+  <!-- TIMELINE TAB -->
+  <section class="section" id="section-timeline">
+    <div class="section-title">Recent Developments</div>
+    <div class="section-subtitle">Key milestones and announcements in construction automation, 2024–2026.</div>
+    <div class="timeline" id="timelineList"></div>
+  </section>
+
+  <!-- REGULATORY TAB -->
+  <section class="section" id="section-regulatory">
+    <div class="section-title">Regulatory Landscape</div>
+    <div class="section-subtitle">Standards, frameworks, and compliance requirements for autonomous construction equipment.</div>
+    <div class="reg-grid" id="regGrid"></div>
+  </section>
+
+</main>
+
+<footer>
+  <p>ConstructionAI Watch &nbsp;·&nbsp; Data sourced from Mordor Intelligence, company websites, and industry publications &nbsp;·&nbsp; Updated June 2026</p>
+  <p style="margin-top: 6px;">For investment or procurement decisions, verify all pricing and availability directly with vendors.</p>
+</footer>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+
+const products = [
+  // EXCAVATORS
+  {
+    id: 1, cat: 'excavator',
+    name: 'Exosystem Retrofit Kit',
+    company: 'Built Robotics',
+    url: 'https://www.builtrobotics.com',
+    maturity: 'Commercial',
+    maturityColor: 'green',
+    desc: 'All-weather autonomous upgrade for existing excavators with 360° smart cameras, RTK GPS, IMU, laser rangefinder, and an 8-layer safety system trained on 1M+ images for worker detection.',
+    useCase: 'Solar piling, trenching, general excavation',
+    deployment: 'Retrofit hardware kit + Everest cloud subscription',
+    pricing: 'Not publicly disclosed — contact for project proposal',
+    businessCase: '24/7 operations, zero jobsite injuries in 30,000+ hours, reduced operator dependence',
+    tags: ['Retrofit', 'Cloud', 'Safety'],
+    extra: 'Capital raised: $114M | Safe hours: 30,000+ | Deployments: 25+'
+  },
+  {
+    id: 2, cat: 'excavator',
+    name: 'RPD 35 Autonomous Pile Driving Robot',
+    company: 'Built Robotics',
+    url: 'https://www.builtrobotics.com',
+    maturity: 'Commercial',
+    maturityColor: 'green',
+    desc: 'Purpose-built autonomous robot for utility-scale solar piling. Carries up to 224 piles (34,000 lb max payload), operates 24/7 in coordinated fleets.',
+    useCase: 'Utility-scale solar energy infrastructure piling',
+    deployment: 'Robot-as-a-service / purchase',
+    pricing: 'Not publicly disclosed',
+    businessCase: 'Fleet-based 24/7 operation eliminates shift limitations; consistent pile placement accuracy',
+    tags: ['Purpose-built', 'Solar', 'Autonomous'],
+    extra: 'Works with RPS 25 pile setter/guider; accuracy within 1.0° and 15mm'
+  },
+  {
+    id: 3, cat: 'excavator',
+    name: 'Cat Command Technology',
+    company: 'Caterpillar',
+    url: 'https://www.cat.com/en_US/products/new/technology/command.html',
+    maturity: 'Commercial',
+    maturityColor: 'green',
+    desc: 'Four-tier automation platform: line-of-sight remote → remote operator station → semi-autonomous → fully autonomous. Covers excavators, dozers, and trucks.',
+    useCase: 'Mining, quarrying, hazardous area operations, blast zones',
+    deployment: 'Integrated into new Cat equipment + retrofit technology kits',
+    pricing: '$50,000–$200,000+ for dozer technology kits (est.)',
+    businessCase: 'Operator safety in blast zones; one supervisor can oversee multiple machines; 24/7 operation',
+    tags: ['OEM', 'Multi-level', 'Mining'],
+    extra: 'Nov 2024: First fully autonomous Cat 777 trucks at Luck Stone aggregates quarry'
+  },
+  {
+    id: 4, cat: 'excavator',
+    name: 'EC230 Electric Excavator',
+    company: 'Volvo Construction Equipment',
+    url: 'https://www.volvoce.com',
+    maturity: 'Commercial (semi-auto)',
+    maturityColor: 'blue',
+    desc: '450 kWh battery pack excavator with quick-charge capability and onboard obstacle-classification modules for autonomous-assisted operation.',
+    useCase: 'Zero-emission construction sites, urban excavation, noise-sensitive areas',
+    deployment: 'New equipment purchase',
+    pricing: 'Contact dealer',
+    businessCase: 'Zero emissions, quieter operation, electric drivetrain simplifies future autonomy integration',
+    tags: ['Electric', 'Zero-emission', 'OEM'],
+    extra: 'Full autonomy roadmap in development; commercial launch TBD'
+  },
+  {
+    id: 5, cat: 'excavator',
+    name: 'DEVELON Semi-Autonomous Excavators',
+    company: 'DEVELON (HD Hyundai)',
+    url: 'https://www.develon-ce.com',
+    maturity: 'Remote Control (Commercial)',
+    maturityColor: 'blue',
+    desc: 'Camera-based teleoperation and grade control systems for excavators. Remote control commercially available; full autonomy in R&D.',
+    useCase: 'Hazardous sites, remote operations, precision grading assistance',
+    deployment: 'New equipment + remote operation system',
+    pricing: 'Contact dealer',
+    businessCase: 'Operator safety, access to hazardous environments',
+    tags: ['Teleoperation', 'OEM', 'Grade Control'],
+    extra: 'Part of HD Hyundai global construction equipment expansion'
+  },
+  // BULLDOZERS
+  {
+    id: 6, cat: 'dozer',
+    name: 'iMC 2.0 — Intelligent Machine Control',
+    company: 'Komatsu',
+    url: 'https://www.komatsu.com',
+    maturity: 'Commercial (since 2015)',
+    maturityColor: 'green',
+    desc: 'Factory-integrated semi-autonomous blade control. Built-in IMU, GPS, and 3D terrain scanner automatically control the blade to within centimeters of design grade. iMC 2.0 adds Excavation Control to prevent over-digging.',
+    useCase: 'Road construction, large earthmoving, precision grading, site prep',
+    deployment: 'Factory-installed on new Komatsu D51/D61/D65/D85/D155 dozers',
+    pricing: '$30,000–$80,000 premium over base machine price (est.)',
+    businessCase: '25% productivity improvement; no grade stakes or blue-tops needed; less-experienced operators achieve spec',
+    tags: ['Factory-integrated', 'OEM', 'Semi-autonomous'],
+    extra: 'Available on D51, D61, D65, D85, D155 series; iMC 2.0 since 2018'
+  },
+  {
+    id: 7, cat: 'dozer',
+    name: 'Command for Dozing',
+    company: 'Caterpillar',
+    url: 'https://www.cat.com',
+    maturity: 'Commercial',
+    maturityColor: 'green',
+    desc: 'Full automation tier from operator assist (CAES) through remote control to semi-autonomous and fully autonomous dozer blade passes. Enables single supervisor to oversee multiple machines.',
+    useCase: 'Mining bench prep, stockpile management, hazardous area dozing, blast zones',
+    deployment: 'Retrofit technology add-on kit + new equipment integration',
+    pricing: '$50,000–$200,000+ depending on automation tier (est.)',
+    businessCase: 'Eliminates operator fatigue; operates in active blast zones without personnel; 24/7 operation',
+    tags: ['Multi-level', 'OEM', 'Mining'],
+    extra: 'Applicable to Cat D6, D8, D9, D10; line-of-sight ~150m portable range'
+  },
+  {
+    id: 8, cat: 'dozer',
+    name: 'PR 776 + Trimble Factory Integration',
+    company: 'Liebherr + Trimble',
+    url: 'https://www.liebherr.com',
+    maturity: 'Commercial',
+    maturityColor: 'green',
+    desc: 'Liebherr PR 776 bulldozer with factory-installed Trimble-compatible mounting points and wiring. Pre-integrated for seamless Trimble Earthworks activation, preserving OEM warranty.',
+    useCase: 'Large earthmoving, quarrying, road construction',
+    deployment: 'New equipment purchase; Trimble Earthworks kit activation',
+    pricing: 'Base machine + Trimble kit ($15K–$50K est.)',
+    businessCase: 'Fastest time-to-productivity; preserves warranty; avoids retrofit labor costs',
+    tags: ['OEM Partnership', 'Factory-ready', 'Grade Control'],
+    extra: 'Exemplifies OEM-technology company factory integration model'
+  },
+  // GRADE CONTROL
+  {
+    id: 9, cat: 'grader',
+    name: 'Trimble Earthworks Grade Control Platform',
+    company: 'Trimble',
+    url: 'https://www.trimble.com',
+    maturity: 'Industry Standard (30+ yrs)',
+    maturityColor: 'green',
+    desc: 'Industry-leading 3D machine control platform using GNSS + inertial sensors. Automatic blade/bucket control to design grade. Works on motor graders, dozers, excavators, scrapers, compactors from any OEM.',
+    useCase: 'Road construction, earthmoving, site prep, land development — all equipment types',
+    deployment: 'Retrofit kit (brand-agnostic) + software subscription; dealer installation',
+    pricing: 'Hardware: $15,000–$50,000/machine | Software: $3,000–$8,000/year',
+    businessCase: '30–50% fewer passes to final grade; eliminate staking/blue-topping; lower-skill operator acceptable',
+    tags: ['Retrofit', 'Multi-machine', 'Industry Standard'],
+    extra: 'OEM partnerships: Liebherr factory integration | WorksManager OTA file delivery | WorksOS fleet dashboard'
+  },
+  {
+    id: 10, cat: 'grader',
+    name: 'Topcon 3DMC — Machine Control Systems',
+    company: 'Topcon Positioning',
+    url: 'https://topconpositioning.com/machine-control',
+    maturity: 'Commercial (established)',
+    maturityColor: 'green',
+    desc: 'GNSS + machine sensors + laser for precise grade control on dozers, graders, excavators, and pavers. Includes Sitelink3D real-time fleet management and MAGNET Office cloud design data.',
+    useCase: 'Earthmoving, road building, asphalt paving, concrete paving, building construction',
+    deployment: 'Retrofit kit; dealer installation',
+    pricing: 'Hardware: $15,000–$45,000 | Annual software subscription (similar to Trimble)',
+    businessCase: 'Consistent grade accuracy; reduced rework and material waste; fleet visibility via Sitelink3D',
+    tags: ['Retrofit', 'Fleet Management', 'CONEXPO 2026'],
+    extra: 'New smart construction tools unveiled at CONEXPO 2026; direct Trimble competitor'
+  },
+  {
+    id: 11, cat: 'grader',
+    name: 'Leica iCON Machine Control',
+    company: 'Hexagon / Leica Geosystems',
+    url: 'https://leica-geosystems.com',
+    maturity: 'Commercial (established)',
+    maturityColor: 'green',
+    desc: 'Multi-constellation GNSS + inertial sensor machine control for excavators, dozers, and graders. Leica ConX fleet platform; HxGN SmartNet correction network; HxGN MineProtect safety system.',
+    useCase: 'Construction earthmoving, infrastructure, mining safety (MineProtect)',
+    deployment: 'Retrofit sensor kit + software license; dealer installation',
+    pricing: 'Similar to Trimble ($15K–$50K hardware + annual license)',
+    businessCase: 'Hexagon is the world\'s largest geospatial company; global correction network (SmartNet) enhances accuracy',
+    tags: ['Retrofit', 'Safety', 'Global Network'],
+    extra: 'ConX fleet management; BLK360/BLK2GO reality capture scanners; Nova MS60 robotic total station'
+  },
+  // HAULING / AHS
+  {
+    id: 12, cat: 'hauling',
+    name: 'Autonomous Haulage System (AHS)',
+    company: 'Komatsu',
+    url: 'https://www.komatsu.com',
+    maturity: 'Commercial (since ~2008)',
+    maturityColor: 'green',
+    desc: 'World\'s largest deployed autonomous truck fleet. 930E, 730E, 960E electric-drive dump trucks (250–360 tonnes). Proprietary GNSS + onboard sensors + central fleet management. Deployed at Rio Tinto, BHP, FMG, Codelco, Barrick Gold.',
+    useCase: 'Open-pit mining, bulk material haulage, quarrying',
+    deployment: 'New equipment + enterprise AHS integration',
+    pricing: '$500,000–$1,000,000+ per truck system integration (est.); ongoing software subscription',
+    businessCase: '~20% improvement in payload-per-truck-hour; zero fatalities in AHS history; eliminates shift changes and fatigue; billions of tonnes moved',
+    tags: ['Mining', 'Large-scale', 'Proven'],
+    extra: '600+ autonomous trucks globally | Rio Tinto, BHP, Fortescue, Codelco deployments | Economically viable at 10+ trucks; optimal at 30+'
+  },
+  {
+    id: 13, cat: 'hauling',
+    name: 'MineStar Command for Hauling',
+    company: 'Caterpillar',
+    url: 'https://www.cat.com',
+    maturity: 'Commercial (Mining + Quarry)',
+    maturityColor: 'green',
+    desc: 'MineStar platform for Cat 789, 793, 797 mining trucks (100–363 tonnes). November 2024 milestone: first fully autonomous demonstration at Luck Stone\'s Bull Run aggregates quarry.',
+    useCase: 'Open-pit mining; expanding to aggregates quarrying',
+    deployment: 'New equipment + MineStar system integration',
+    pricing: 'Enterprise contract; similar scale to Komatsu AHS',
+    businessCase: 'Eliminates operator fatigue, shift changes; optimized haul routes; expanding to quarry sector validates broader construction applicability',
+    tags: ['Mining', 'Quarry', 'OEM'],
+    extra: 'Nov 2024: First aggregates quarry autonomous demo at Luck Stone Bull Run quarry'
+  },
+  {
+    id: 14, cat: 'hauling',
+    name: 'Hitachi AHS — Autonomous Haulage',
+    company: 'Hitachi Construction Machinery',
+    url: 'https://www.hitachicm.com/global/en/solutions/solution-linkage/ahs/',
+    maturity: 'Commercial (deployed)',
+    maturityColor: 'green',
+    desc: 'EH3500/4000/5000 series rigid dump trucks. Track record: 144,000 hours at zero LTI, 1.66M km traveled, 58M tonnes moved. Supports mixed manned+autonomous fleets on same circuit. Wenco FMS integration.',
+    useCase: 'Open-pit mining; mixed autonomous and manned fleet operations',
+    deployment: 'New equipment + flexible lease-to-buy commercial model',
+    pricing: 'Flexible enterprise + lease-to-buy; contact for quote',
+    businessCase: '144,000 hours zero lost-time incidents; 58 million tonnes moved; mixed fleet reduces capital commitment vs. full replacement',
+    tags: ['Mixed Fleet', 'Mining', 'Lease-to-buy'],
+    extra: 'April 2025: LANDCROS Connect for mixed-brand fleet data integration | ISO functional safety R-Stop hierarchy | 24/7 Technology CoE support'
+  },
+  {
+    id: 15, cat: 'hauling',
+    name: 'Mobius Platform + Autonomous ADTs',
+    company: 'Autonomous Solutions Inc. (ASI)',
+    url: 'https://asirobots.com/construction',
+    maturity: 'Commercial (founded 2000)',
+    maturityColor: 'green',
+    desc: 'OEM-agnostic Mobius software platform manages autonomous articulated dump trucks (ADTs), conventional haul trucks, tele-op dozers, and excavators in a single mixed fleet. RF/LTE/mesh network. No dedicated control room — smartphone dispatch.',
+    useCase: 'Civil construction, road building, large earthmoving, mining',
+    deployment: 'Retrofit hardware + Mobius software subscription',
+    pricing: 'Enterprise contract; contact for quote',
+    businessCase: 'Fleet-agnostic approach avoids vendor lock-in; smartphone dispatch reduces infrastructure cost; May 2025 SoftBank partnership accelerates civil construction deployment',
+    tags: ['OEM-agnostic', 'Construction', 'Civil Earthmoving'],
+    extra: 'SoftBank partnership launched May 2025 | Founded 2000 — oldest autonomous vehicle tech company | Mobile app dispatch'
+  },
+  {
+    id: 16, cat: 'hauling',
+    name: 'Off-Road AHS (Vision / VLR / VLR 360)',
+    company: 'Pronto AI → Atoms Mining',
+    url: 'https://pronto.ai',
+    maturity: 'Commercial — Acquired by Atoms',
+    maturityColor: 'purple',
+    desc: 'Camera + GNSS retrofit AHS, now offered as tiered "AHS Editions" (Vision camera-only, VLR adds Lidar+Radar, VLR 360 full sensor coverage). Operator drives route once; system learns it. Acquired SafeAI (July 2025), then Pronto itself was acquired by Atoms (Travis Kalanick) ~Q1 2026 — now the "Atoms Mining" division.',
+    useCase: 'Quarries, mines, off-road hauling loops',
+    deployment: 'Retrofit drive-by-wire kit + software license',
+    pricing: 'Not publicly disclosed (RFQ); per-truck subscription',
+    businessCase: '2M+ tons hauled at Heidelberg Materials\' Lake Bridgeport quarry TX; 100+ truck global Heidelberg deal; SafeAI ASIL D tech now powers premium multi-sensor tier',
+    tags: ['Camera-only', 'Retrofit', 'Acquired'],
+    extra: 'M&A: Acquired SafeAI (Jul 15, 2025) → Pronto acquired by Atoms/Kalanick (~Q1 2026) | Tiered AHS Editions | Heidelberg Materials 100+ truck deal'
+  },
+  // COMPACTION
+  {
+    id: 17, cat: 'compaction',
+    name: 'Intelligent Compaction (IC) Systems',
+    company: 'Caterpillar',
+    url: 'https://www.cat.com',
+    maturity: 'Commercial — operator-assisted',
+    maturityColor: 'blue',
+    desc: 'Cat Compaction Control on CS Series vibratory soil compactors. Pass counting, real-time stiffness measurement mapping, GPS documentation. Operators assisted — not fully autonomous.',
+    useCase: 'Road base compaction, earthfill, site preparation',
+    deployment: 'Factory-installed or retrofit on Cat CS Series',
+    pricing: 'Contact dealer',
+    businessCase: 'Consistent compaction quality; eliminate over/under compaction; GPS documentation for QA/QC certification',
+    tags: ['IC', 'Documentation', 'QA/QC'],
+    extra: 'Industry-standard for compaction documentation on public infrastructure projects'
+  },
+  {
+    id: 18, cat: 'compaction',
+    name: 'SEISMIC IC Technology',
+    company: 'Dynapac (Fayat Group)',
+    url: 'https://www.dynapac.com',
+    maturity: 'Commercial',
+    maturityColor: 'blue',
+    desc: 'SEISMIC Intelligent Compaction technology for road rollers. GPS sensors, in-cab feedback, Dynapac Compaction Analyzer for real-time quality mapping.',
+    useCase: 'Road construction, asphalt and soil compaction',
+    deployment: 'Factory-installed on Dynapac rollers',
+    pricing: 'Contact dealer',
+    businessCase: 'Consistent compaction quality; real-time feedback prevents failures; documentation meets highway authority requirements',
+    tags: ['IC', 'Road Construction', 'Fayat Group'],
+    extra: 'Fully autonomous compaction remains in early R&D across most OEMs as of 2026'
+  },
+  {
+    id: 19, cat: 'compaction',
+    name: 'HCQ Navigator IC System',
+    company: 'Hamm (Wirtgen Group / John Deere)',
+    url: 'https://www.hamm.eu',
+    maturity: 'Commercial',
+    maturityColor: 'blue',
+    desc: 'HCQ Navigator intelligent compaction measurement and documentation. Industry-standard for IC measurement, GPS pass-counting, and official documentation. Owned by Wirtgen Group (John Deere since 2017).',
+    useCase: 'Asphalt and soil compaction; public infrastructure quality certification',
+    deployment: 'Factory-installed on Hamm rollers',
+    pricing: 'Contact dealer',
+    businessCase: 'IC documentation is increasingly required by highway departments; HCQ Navigator meets international standards',
+    tags: ['IC', 'Documentation', 'John Deere'],
+    extra: 'John Deere CES 2025: 2nd-gen autonomy kits announced; construction autonomy timeline TBD'
+  },
+  // DRONE SURVEYING
+  {
+    id: 20, cat: 'drone',
+    name: 'Matrice 400 + Zenmuse L3 LiDAR',
+    company: 'DJI Enterprise',
+    url: 'https://enterprise.dji.com',
+    maturity: 'Commercial (market leader)',
+    maturityColor: 'green',
+    desc: 'Long-endurance enterprise drone (Matrice 400, 2024) with Zenmuse L3 long-range high-accuracy aerial LiDAR (2025/2026). DJI Terra mapping software. P1 full-frame 45MP photogrammetry payload available.',
+    useCase: 'Construction site surveying, stockpile measurement, progress monitoring, terrain modeling',
+    deployment: 'Hardware purchase + DJI Terra software license',
+    pricing: 'Matrice 350 RTK: ~$13,000 | Zenmuse L2: ~$8,500 | Zenmuse P1: ~$6,500 | DJI Terra: ~$2,400/yr',
+    businessCase: 'Market-dominant; daily topographic surveys at fraction of traditional survey crew cost; 5–10x cost reduction vs. traditional survey',
+    tags: ['LiDAR', 'Photogrammetry', 'Market Leader'],
+    extra: 'Market-dominant hardware; DJI Enterprise Drone Onboard AI Challenge 2026 for construction AI | O4 Ground Station long-range video'
+  },
+  {
+    id: 21, cat: 'drone',
+    name: 'Skydio X10 + Dock for X10',
+    company: 'Skydio',
+    url: 'https://www.skydio.com',
+    maturity: 'Commercial',
+    maturityColor: 'green',
+    desc: 'Industry-leading obstacle avoidance. X10 enterprise flagship with Skydio Dock for automated, scheduled site captures without on-site drone operator. 3D Scan software for structure capture. Made in USA.',
+    useCase: 'Construction site progress mapping, bridge/structure inspection, site documentation',
+    deployment: 'Hardware purchase + Remote Ops software subscription',
+    pricing: 'X10: ~$20,000+ | Dock for X10: ~$25,000+ (est.)',
+    businessCase: '60% faster inspections; $800K+ cost avoidance (Ohio DOT bridge case study); 4.6M+ customer flights logged; Dock enables unmanned scheduled operations',
+    tags: ['Obstacle Avoidance', 'Dock', 'Made in USA'],
+    extra: '4,643,786 customer flights (June 2026) | Customers: Dominion Energy, AEP, Ohio DOT | Skydio X10D defense-hardened version'
+  },
+  {
+    id: 22, cat: 'drone',
+    name: 'Propeller Platform + DirtMate',
+    company: 'Propeller Aero',
+    url: 'https://www.propelleraero.com',
+    maturity: 'Commercial (global)',
+    maturityColor: 'green',
+    desc: 'Hardware-agnostic cloud platform for 3D site management: volume calculations, cut/fill heat maps, progress tracking, design conformance. DirtMate GNSS hardware for machine telematics. 14-day free trial.',
+    useCase: 'Earthmoving site management, volume tracking, drone data processing, machine fleet monitoring',
+    deployment: 'SaaS subscription + optional DirtMate hardware',
+    pricing: 'Platform: ~$500–$1,500/month (est.) | DirtMate: ~$2,500–$4,000/unit (est.)',
+    businessCase: 'Hardware-agnostic = use existing drone; daily site intelligence; integrates with Autodesk, Trimble, Procore; SOC2 Type 2 certified',
+    tags: ['Cloud Platform', 'Hardware-agnostic', 'Fleet Telematics'],
+    extra: 'Customers: CEMEX, Lehigh Hanson, Skanska, DPR | Trimble Stratus powered by Propeller | Free 14-day trial'
+  },
+  // STARTUPS & AI
+  {
+    id: 23, cat: 'startup',
+    name: 'Exodigo — AI Subsurface Mapping',
+    company: 'Exodigo',
+    url: 'https://www.exodigo.com',
+    maturity: 'Series B Commercial',
+    maturityColor: 'blue',
+    desc: 'Non-intrusive AI-powered underground utility mapping. Multi-sensor geophysical data (EM, GPR, etc.) fused by AI to create 3D subsurface maps without digging. Eliminates utility strikes before excavation begins.',
+    useCase: 'Urban excavation, infrastructure projects, utility-dense corridors, pre-construction due diligence',
+    deployment: 'Managed survey service — Exodigo deploys team + equipment; delivers maps',
+    pricing: 'Per-project enterprise contract; contact for quote',
+    businessCase: 'Average utility strike costs $50,000–$200,000+ in damage + delays; Exodigo maps prevent strikes; customers include National Grid, LA Metro, CHSR',
+    tags: ['Underground', 'AI', 'Safety'],
+    extra: 'Funding: $96M Series B | Customers: National Grid, LA Metro, California High-Speed Rail'
+  },
+  {
+    id: 24, cat: 'startup',
+    name: 'FieldPrint Platform — BIM Layout Robot',
+    company: 'Dusty Robotics',
+    url: 'https://www.dustyrobotics.com',
+    maturity: 'Commercial',
+    maturityColor: 'green',
+    desc: 'Autonomous robot navigates construction floors and prints CAD/BIM geometry directly in ink at 600 DPI, up to 1/16" accuracy. Native Autodesk Revit/AutoCAD integration. Multi-trade simultaneous layout.',
+    useCase: 'Commercial/industrial building construction layout, data centers, healthcare facilities',
+    deployment: 'Robot-as-a-service or rental; per-project or subscription',
+    pricing: 'Not publicly disclosed; contact for quote',
+    businessCase: 'Jenco case study: $80,000 savings on single facility; 10x faster than manual (10,000–15,000 sq ft/day); eliminates layout errors and rework',
+    tags: ['BIM-driven', 'Layout', 'Robot-as-a-service'],
+    extra: 'Customers: Skanska, DPR, California Drywall, Truebeck | Prints as close as 1¾" from obstacles | North America availability'
+  },
+  {
+    id: 25, cat: 'startup',
+    name: 'Doxel — AI Progress Monitoring',
+    company: 'Doxel',
+    url: 'https://www.doxel.ai',
+    maturity: 'Commercial SaaS',
+    maturityColor: 'green',
+    desc: 'Scanning robots/drones compare 3D site captures to BIM model automatically. AI generates progress reports without manual tracking. Setup in under 2 weeks from BIM submission.',
+    useCase: 'Large commercial/institutional construction progress tracking, BIM conformance, scheduling',
+    deployment: 'Enterprise SaaS subscription',
+    pricing: 'Enterprise contract',
+    businessCase: '11% faster project delivery; 16% reduction in monthly project costs; 95% less time tracking progress',
+    tags: ['AI', 'BIM', 'Progress Monitoring'],
+    extra: 'Customers: Layton, Sundt, DPR Construction, QTS Data Centers, Scripps Health | No VDC work required from contractor'
+  },
+  {
+    id: 26, cat: 'startup',
+    name: '460 P-Tier Autonomous Dump Truck',
+    company: 'John Deere',
+    url: 'https://www.deere.com',
+    maturity: 'Announced (CES Jan 2025)',
+    maturityColor: 'amber',
+    desc: 'Flagship autonomous construction machine: 460 P-Tier Autonomous Articulated Dump Truck for quarry operations. Uses Deere Second-Generation Autonomy Kit — computer vision + AI + 16-camera 360° pods. Managed via Operations Center Mobile. Factory-ready and retrofit perception-kit paths.',
+    useCase: 'Autonomous material transport in quarry operations; earthmoving',
+    deployment: 'Factory-ready machines + second-gen perception retrofit kit',
+    pricing: 'No firm retail date/price stated at CES 2025',
+    businessCase: 'Autonomy stack from Blue River Technology + Bear Flag Robotics (acquired 2021); addresses 90% of contractors struggling to find skilled labor; Wirtgen Group ownership enables vertical integration across compaction/milling/paving',
+    tags: ['CES 2025', 'Autonomous ADT', 'Computer Vision'],
+    extra: 'Stack: Blue River Technology + Bear Flag Robotics | Deere autonomy first shown CES 2022 (8R tractor) | "SmartDetect" branding unconfirmed in primary sources'
+  },
+  {
+    id: 27, cat: 'startup',
+    name: 'Trimble Earthworks + WorksOS Ecosystem',
+    company: 'Trimble',
+    url: 'https://www.trimble.com',
+    maturity: 'Commercial (30+ yrs)',
+    maturityColor: 'green',
+    desc: 'Complete construction intelligence platform: Trimble Earthworks grade control + Business Center design software + WorksManager OTA file delivery + WorksOS fleet production dashboard + Telematics + Trimble Stratus drone data (powered by Propeller).',
+    useCase: 'Earthmoving project management, machine control, design-to-field, production monitoring',
+    deployment: 'Retrofit hardware + SaaS software ecosystem',
+    pricing: 'Machine control: $15K–$50K hardware; software subscriptions per module',
+    businessCase: '30–50% fewer passes; integrated design-to-field-to-reporting eliminates data re-entry; WorksOS fleet dashboard gives real-time production insight',
+    tags: ['Ecosystem', 'Design-to-field', 'Industry Standard'],
+    extra: 'Trimble Connect cloud collaboration; Trimble Stratus powered by Propeller Aero for drone data'
+  },
+  // NEW OEM PRODUCTS (2025-2026 announcements)
+  {
+    id: 28, cat: 'excavator',
+    name: '"Next Era of Autonomy in Construction"',
+    company: 'Caterpillar',
+    url: 'https://www.cat.com',
+    maturity: 'Announced (CES Jan 2026)',
+    maturityColor: 'amber',
+    desc: 'Sweeping CES 2026 announcement of autonomous product lines across Excavators, Loaders, Haul Trucks, Dozers, and Compactors, plus Site Optimization via VisionLink and MineStar. Integrated LiDAR (Luminar Iris), radar, GPS, and cameras for 360° jobsite view. Cat claims to be among the first to deliver Level 4 autonomy.',
+    useCase: 'Full-jobsite autonomy: trenching, loading, grading, hauling, compaction',
+    deployment: 'New equipment + technology integration; spotlighted at CONEXPO 2026',
+    pricing: 'Not yet announced',
+    businessCase: 'Autonomy roots in 1980s Carnegie Mellon partnership; autonomous mining fleet has moved 11+ billion tonnes / 380M+ km; extends proven mining autonomy to full construction machine range',
+    tags: ['CES 2026', 'Level 4', 'Full-fleet'],
+    extra: 'LiDAR partner: Luminar Iris | CTO Jaime Mineart | To be spotlighted at CONEXPO-CON/AGG 2026 (March 2026)'
+  },
+  {
+    id: 29, cat: 'hauling',
+    name: 'Autonomous Cat 777 (Aggregates)',
+    company: 'Caterpillar',
+    url: 'https://www.cat.com',
+    maturity: 'Live Commercial Deployment',
+    maturityColor: 'green',
+    desc: 'First autonomous off-highway truck (100-ton class) deployed in the aggregates industry, at Luck Stone\'s Bull Run Quarry in Chantilly, Virginia. Full autonomy stack + site integration services. Reached 1 million tons hauled autonomously on July 15, 2025 — an aggregates-industry first.',
+    useCase: 'Quarry and aggregates haulage',
+    deployment: 'New equipment + full autonomy stack + site integration',
+    pricing: 'Enterprise contract',
+    businessCase: '1 million tons hauled autonomously (July 2025) validates the mining-to-aggregates/construction transition; proves autonomous hauling economics outside large open-pit mines',
+    tags: ['Aggregates', 'Live', 'Milestone'],
+    extra: 'Luck Stone Bull Run Quarry, VA | 1M tons hauled July 15, 2025 | Expands Cat autonomous fleet into construction/aggregates'
+  },
+  {
+    id: 30, cat: 'dozer',
+    name: 'iMC 3.0 — Intelligent Machine Control 3.0',
+    company: 'Komatsu',
+    url: 'https://www.komatsu.com',
+    maturity: 'Commercial (bauma 2025)',
+    maturityColor: 'green',
+    desc: 'Latest generation factory-integrated machine control on new PC220LC-12 / PC220LCi-12 excavators (revealed bauma 2025, rolled out Sept 2025). Adds factory-integrated 3D boundary control (industry first), Auto Swing, Swing To Line, Travel Along Line, tiltrotator integration, advanced payload meter.',
+    useCase: 'Semi-autonomous excavation, grading, precision earthwork',
+    deployment: 'Factory-installed on new Komatsu excavators',
+    pricing: 'Factory adder over base machine (contact dealer)',
+    businessCase: '3D boundary control prevents digging outside design limits; less-experienced operators achieve spec; integrates with Komatsu Smart Construction (Dashboard, Design, Remote, Field)',
+    tags: ['Factory-integrated', 'bauma 2025', '3D Boundary Control'],
+    extra: 'On PC220LC-12 / PC220LCi-12 (22-23t class) | iMC debuted on excavators 2014; 3.0 is current gen'
+  },
+  {
+    id: 31, cat: 'hauling',
+    name: 'Autonomous HM400 / HD785 (w/ TIER IV + EARTHBRAIN)',
+    company: 'Komatsu',
+    url: 'https://www.komatsu.com',
+    maturity: 'Target: practical use FY2027',
+    maturityColor: 'amber',
+    desc: 'Collaboration (announced Sept 18, 2025) between Komatsu, subsidiary EARTHBRAIN, and TIER IV (Autoware open-source autonomous-driving pioneer) to develop autonomous HM400 articulated dump truck (40t) and HD785 rigid dump truck (94t) for civil-engineering and quarry sites in Japan.',
+    useCase: 'Autonomous haulage for civil construction and quarries',
+    deployment: 'New equipment + autonomous system integration',
+    pricing: 'Not yet announced',
+    businessCase: 'TIER IV = autonomous system integration; Komatsu = vehicle engineering; EARTHBRAIN = fleet management/route optimization; HM400 already tested autonomously',
+    tags: ['FY2027', 'Autoware', 'Japan'],
+    extra: 'Target practical use by FY2027 | Envisions expansion to other models + steel mills/plants + global deployment'
+  },
+  {
+    id: 32, cat: 'hauling',
+    name: 'TA15 Autonomous Electric Hauler (TARA line)',
+    company: 'Volvo CE',
+    url: 'https://www.volvoce.com',
+    maturity: 'Pilot / Pre-commercial',
+    maturityColor: 'blue',
+    desc: 'Fully autonomous, battery-electric articulated haul truck in Volvo CE\'s TARA line. Cabless design using GPS + LIDAR + RADAR. Won a Red Dot Design Award. Showcased at Volvo Days 2024. Successor concept to the earlier HX02 autonomous electric hauler / Electric Site project.',
+    useCase: 'Repetitive hauling on construction and mining sites',
+    deployment: 'Pilot / limited deployment',
+    pricing: 'Not yet commercially available',
+    businessCase: 'Replaces larger diesel trucks with smaller, agile electric units for repetitive hauling; zero-emission; distinct from Volvo Autonomous Solutions (on-highway freight)',
+    tags: ['Electric', 'Cabless', 'TARA'],
+    extra: 'Red Dot Design Award | Volvo Days 2024 | TARA = Volvo CE\'s automated products line'
+  },
+  {
+    id: 33, cat: 'excavator',
+    name: 'Real X — Autonomous Crawler Excavators',
+    company: 'DEVELON (HD Hyundai)',
+    url: 'https://www.develon-ce.com',
+    maturity: 'Advanced Development (bauma 2025)',
+    maturityColor: 'blue',
+    desc: 'Next stage of DEVELON Autonomous Operation. Latest smart crawler excavators perform a full suite of autonomous tasks: trenching, bulk earthwork, and truck-loading. Claims 30% output improvement and 100%+ ROI. Result of agreement between HD Hyundai Xitesolution (HDX) and Gravis Robotics (ETH Zurich spin-off).',
+    useCase: 'Autonomous trenching, bulk earthwork, truck-loading',
+    deployment: 'Smart crawler excavators + Gravis Robotics autonomy',
+    pricing: 'Contact dealer (advanced development)',
+    businessCase: '+30% output improvement; 100%+ ROI claim; Holcim agreement for deployment; lineage Concept-X (2019) → Concept-X2 (CONEXPO 2023) → Real X (bauma 2025)',
+    tags: ['bauma 2025', 'Gravis Robotics', 'Full-autonomy'],
+    extra: 'Powered by Gravis Robotics AG | Holcim agreement | Concept-X → Concept-X2 → Real X lineage'
+  },
+  {
+    id: 34, cat: 'startup',
+    name: 'Liebherr Autonomous Operations',
+    company: 'Liebherr',
+    url: 'https://www.liebherr.com',
+    maturity: 'Concept / Industrial Pilot',
+    maturityColor: 'blue',
+    desc: 'Autonomous wheel loader concept that automates repetitive wheel-loader tasks. Won the bauma 2025 Innovation Award (Digitalisation category); jury praised its practical implementation in an industrial environment.',
+    useCase: 'Repetitive wheel-loader material handling',
+    deployment: 'Concept / industrial pilot',
+    pricing: 'Not commercially available',
+    businessCase: 'Automates repetitive load cycles in industrial environments; award recognizes near-term practical implementation',
+    tags: ['bauma 2025 Award', 'Wheel Loader', 'Concept'],
+    extra: 'bauma 2025 Innovation Award — Digitalisation category'
+  },
+  {
+    id: 35, cat: 'startup',
+    name: 'RogueX / RogueX2 / RogueX3',
+    company: 'Bobcat (Doosan Bobcat)',
+    url: 'https://www.bobcat.com',
+    maturity: 'Concepts Only',
+    maturityColor: 'purple',
+    desc: 'Series of all-electric, autonomous concept loaders. RogueX (2023) skid-steer form; RogueX2 (CES 2024) cab-free, fully autonomous, no hydraulics, lithium-ion electric drive, Red Dot Design Award; RogueX3 latest evolution (CES 2025-26 era). All remain technology demonstrators.',
+    useCase: 'Future autonomous compact loading (concept)',
+    deployment: 'Concept / technology demonstrator',
+    pricing: 'Not commercially available',
+    businessCase: 'Explores cab-free, all-electric autonomous compact equipment; actuated lift/tilt kinematics with no hydraulics; signals Bobcat future-product direction',
+    tags: ['Concept', 'Electric', 'CES'],
+    extra: 'RogueX (2023) → RogueX2 (CES 2024, Red Dot) → RogueX3 (CES 2025-26)'
+  },
+  // NEW STARTUPS (2024-2026)
+  {
+    id: 36, cat: 'startup',
+    name: 'Operator — Same-Day Autonomy Retrofit',
+    company: 'Bedrock Robotics',
+    url: 'https://www.bedrockrobotics.com',
+    maturity: 'Supervised Autonomy (Live)',
+    maturityColor: 'green',
+    desc: 'Standout new entrant founded 2024 by ex-Waymo leaders (Boris Sofman). "Operator" retrofit kit installs same-day and reversibly on existing excavators, dozers, and loaders (360° cameras, LiDAR, survey-grade GPS, onboard compute). Supervised autonomy now; targeting operator-less in 2026.',
+    useCase: 'Mass excavation, earthmoving, general dirt work',
+    deployment: 'Same-day reversible retrofit kit',
+    pricing: 'Not publicly disclosed (RFQ)',
+    businessCase: '65,000+ cubic yards mass excavation with Sundt Construction (Phoenix, 130-acre facility) — industry\'s largest supervised-autonomy mass-excavation deployment; also Champion Site Prep, Zachry Construction',
+    tags: ['Ex-Waymo', 'Retrofit', 'Supervised Autonomy'],
+    extra: 'Funding: $80M (Jul 2025) + $270M Series B (Feb 2026) = $350M+ total, ~$1.75B valuation | Backers: CapitalG, NVIDIA, Tishman Speyer, 8VC, NEA'
+  },
+  {
+    id: 37, cat: 'startup',
+    name: '"Rack" Retrofit Autonomy',
+    company: 'Gravis Robotics',
+    url: 'https://www.gravisrobotics.com',
+    maturity: 'Commercial (7 countries)',
+    maturityColor: 'green',
+    desc: 'ETH Zurich spinout (2022). Retrofit "Rack" bolts onto excavators and loaders; learning-based control fuses hydraulics + LiDAR + cameras + GNSS ("feels the soil"). Powers DEVELON\'s "Real X" autonomous excavators.',
+    useCase: 'Autonomous excavation and earthmoving',
+    deployment: 'Retrofit "Rack" hardware + learning-based control',
+    pricing: 'Rental partnership (Flannery UK); contact for quote',
+    businessCase: 'Deployed across 7 countries; Manchester Airport project with Taylor Woodrow (UK\'s first large-scale autonomous excavation on a live site); rental via Flannery (UK\'s largest plant-hire firm); Holcim quarry pilots',
+    tags: ['ETH Zurich', 'Retrofit', 'Powers DEVELON'],
+    extra: 'Funding: ~$23M (Nov 2025) — IQ Capital, Zacua Ventures, Holcim strategic | Powers DEVELON Real X'
+  },
+  {
+    id: 38, cat: 'startup',
+    name: 'Robot Foundation Models ("Universal Robot Brains")',
+    company: 'FieldAI',
+    url: 'https://www.fieldai.com',
+    maturity: 'Commercial (industrial)',
+    maturityColor: 'green',
+    desc: 'Irvine CA. Builds "physics-first," risk-aware foundation models for field/industrial robots — applicable to construction and mining autonomy. Not construction-specific but a key enabling AI layer. DARPA challenge pedigree.',
+    useCase: 'Cross-platform autonomy brain for construction/industrial robots',
+    deployment: 'Foundation model software layer',
+    pricing: 'Enterprise (not disclosed)',
+    businessCase: 'Universal robot-control models reduce per-robot autonomy development cost; backed by strategic industrial investors including BHP Ventures',
+    tags: ['Foundation Models', 'AI Brain', 'Industrial'],
+    extra: 'Funding: $405M raised (Aug 2025), ~$2B valuation | Backers: Bezos Expeditions, NVIDIA, Bill Gates, Khosla, BHP Ventures, Temasek, Intel Capital'
+  }
+];
+
+const pricingData = [
+  { product: 'Trimble Earthworks Grade Control', company: 'Trimble', cat: 'Grade Control', model: 'Retrofit kit + annual subscription', cost: '$15,000–$50,000 hw + $3,000–$8,000/yr sw', url: 'https://www.trimble.com' },
+  { product: 'Topcon 3DMC Machine Control', company: 'Topcon', cat: 'Grade Control', model: 'Retrofit kit + annual subscription', cost: '$15,000–$45,000 hw + annual sw', url: 'https://topconpositioning.com/machine-control' },
+  { product: 'Leica iCON Machine Control', company: 'Hexagon/Leica', cat: 'Grade Control', model: 'Retrofit kit + software license', cost: 'Similar to Trimble range', url: 'https://leica-geosystems.com' },
+  { product: 'Komatsu iMC 2.0 Dozer', company: 'Komatsu', cat: 'Autonomous Dozer', model: 'Factory-installed (new equipment only)', cost: '$30,000–$80,000 premium over base (est.)', url: 'https://www.komatsu.com' },
+  { product: 'Cat Command Dozing Kit', company: 'Caterpillar', cat: 'Autonomous Dozer', model: 'Retrofit/new equipment technology kit', cost: '$50,000–$200,000+ (est.)', url: 'https://www.cat.com' },
+  { product: 'Komatsu AHS (haul trucks)', company: 'Komatsu', cat: 'Autonomous Haulage', model: 'New equipment + enterprise integration', cost: '$500K–$1M+ per truck system (est.)', url: 'https://www.komatsu.com' },
+  { product: 'Cat MineStar Command Hauling', company: 'Caterpillar', cat: 'Autonomous Haulage', model: 'New equipment + system integration', cost: 'Enterprise contract (similar to Komatsu AHS)', url: 'https://www.cat.com' },
+  { product: 'Hitachi AHS Haul Trucks', company: 'Hitachi CM', cat: 'Autonomous Haulage', model: 'New equipment + flexible lease-to-buy', cost: 'Enterprise contract; lease available', url: 'https://www.hitachicm.com/global/en/solutions/solution-linkage/ahs/' },
+  { product: 'Mobius Platform + ADT Retrofit', company: 'ASI', cat: 'Autonomous Haulage', model: 'OEM-agnostic retrofit + subscription', cost: 'Enterprise contract', url: 'https://asirobots.com/construction' },
+  { product: 'Pronto AI Off-Road AHS', company: 'Pronto AI', cat: 'Autonomous Haulage', model: 'Retrofit drive-by-wire + software license', cost: 'Not publicly disclosed', url: 'https://pronto.ai' },
+  { product: 'Built Robotics Exosystem', company: 'Built Robotics', cat: 'Autonomous Excavator', model: 'Retrofit hardware + Everest cloud', cost: 'Not publicly disclosed', url: 'https://www.builtrobotics.com' },
+  { product: 'Built Robotics RPD 35', company: 'Built Robotics', cat: 'Autonomous Piling Robot', model: 'Robot-as-a-service / purchase', cost: 'Not publicly disclosed', url: 'https://www.builtrobotics.com' },
+  { product: 'DJI Matrice 350 RTK', company: 'DJI Enterprise', cat: 'Drone Surveying', model: 'Hardware purchase', cost: '~$13,000', url: 'https://enterprise.dji.com' },
+  { product: 'DJI Zenmuse L2 LiDAR', company: 'DJI Enterprise', cat: 'Drone Surveying', model: 'Payload purchase', cost: '~$8,500', url: 'https://enterprise.dji.com' },
+  { product: 'DJI Zenmuse P1 Camera', company: 'DJI Enterprise', cat: 'Drone Surveying', model: 'Payload purchase', cost: '~$6,500', url: 'https://enterprise.dji.com' },
+  { product: 'DJI Terra Software', company: 'DJI Enterprise', cat: 'Drone Software', model: 'Annual software license', cost: '~$2,400/year', url: 'https://enterprise.dji.com' },
+  { product: 'Skydio X10 Enterprise Drone', company: 'Skydio', cat: 'Drone Surveying', model: 'Hardware purchase', cost: '~$20,000+ (est.)', url: 'https://www.skydio.com' },
+  { product: 'Skydio Dock for X10', company: 'Skydio', cat: 'Drone Infrastructure', model: 'Hardware purchase', cost: '~$25,000+ (est.)', url: 'https://www.skydio.com' },
+  { product: 'Propeller Aero Platform', company: 'Propeller Aero', cat: 'Drone Software / Site Mgmt', model: 'SaaS subscription', cost: '~$500–$1,500/month (est.)', url: 'https://www.propelleraero.com' },
+  { product: 'DirtMate Machine Tracker', company: 'Propeller Aero', cat: 'Machine Telematics', model: 'Hardware + subscription', cost: '~$2,500–$4,000/unit (est.)', url: 'https://www.propelleraero.com' },
+  { product: 'FieldPrint Layout Robot', company: 'Dusty Robotics', cat: 'Layout Robot', model: 'Lease/subscription only (no purchase)', cost: '$1,250/day · $18K/mo quarterly · $15K/mo annual + $6K training', url: 'https://www.dustyrobotics.com' },
+  { product: 'Doxel AI Progress Monitoring', company: 'Doxel', cat: 'AI Progress Tracking', model: 'Custom enterprise subscription (no per-seat)', cost: 'RFQ — value-based on project scale', url: 'https://www.doxel.ai' },
+  { product: 'Exodigo Subsurface Mapping', company: 'Exodigo', cat: 'Underground Mapping', model: 'Managed survey service (per-project)', cost: '~$15K–$40K+/project (analyst est.)', url: 'https://www.exodigo.com' },
+  { product: 'Bedrock "Operator" Retrofit', company: 'Bedrock Robotics', cat: 'Autonomous Excavation', model: 'Same-day reversible retrofit kit', cost: 'RFQ (confidential)', url: 'https://www.bedrockrobotics.com' },
+  { product: 'Gravis "Rack" Retrofit', company: 'Gravis Robotics', cat: 'Autonomous Excavation', model: 'Retrofit + rental partnership', cost: 'Rental via Flannery (UK); RFQ', url: 'https://www.gravisrobotics.com' },
+  { product: 'AeroPoints Processing', company: 'Propeller Aero', cat: 'Drone GCP Service', model: 'Annual subscription per group', cost: '$999/year per group', url: 'https://www.propelleraero.com' },
+  { product: 'General RaaS (entry-level)', company: 'Industry benchmark', cat: 'RaaS Benchmark', model: 'Monthly subscription (bundled)', cost: '$1,000–$2,500/month (analyst est.)', url: 'https://www.propelleraero.com' },
+  { product: 'General RaaS (industrial)', company: 'Industry benchmark', cat: 'RaaS Benchmark', model: 'Monthly subscription (bundled)', cost: '$2,500–$5,000/month (analyst est.)', url: 'https://www.propelleraero.com' },
+  { product: 'General RaaS (advanced/multi-fn)', company: 'Industry benchmark', cat: 'RaaS Benchmark', model: 'Monthly subscription (bundled)', cost: '$5,000–$10,000+/month (analyst est.)', url: 'https://www.propelleraero.com' }
+];
+
+const maEvents = [
+  { company: 'SafeAI Inc.', event: 'ACQUIRED', badge: 'red', detail: 'Acquired by Pronto.ai. ASIL D safety-certified retrofit tech folded into Pronto\'s multi-sensor premium tier. Raised ~$59M total ($38M Series B, Dec 2022). safeai.ai now redirects to pronto.ai.', date: 'Jul 15, 2025' },
+  { company: 'Pronto AI', event: 'ACQUIRED', badge: 'red', detail: 'Acquired by Atoms — Travis Kalanick\'s physical-AI company (ex-CloudKitchens). Now anchors the "Atoms Mining" division. Kalanick was already Pronto\'s largest investor. 2M+ tons hauled at Heidelberg Materials TX quarry.', date: '~Q1 2026' },
+  { company: 'Scaled Robotics / Naska.AI', event: 'SHUT DOWN', badge: 'red', detail: 'Rebranded Scaled Robotics → Naska.AI; Spanish entity now registered "Naska.ai S.L. (en Liquidación)" (in liquidation). Appeared on a "Top 5 Tech Failures of 2025" list. Website residual.', date: '2025' },
+  { company: 'Bedrock Robotics', event: 'MEGA-ROUND', badge: 'green', detail: '$270M Series B (Feb 2026) on top of $80M (Jul 2025) = $350M+ total at ~$1.75B valuation. Ex-Waymo founders. Backers: CapitalG, NVIDIA, Tishman Speyer, 8VC, NEA.', date: 'Feb 2026' },
+  { company: 'FieldAI', event: 'MEGA-ROUND', badge: 'green', detail: '$405M raised (Aug 2025) at ~$2B valuation. Robot foundation models for industrial/construction. Backers: Bezos Expeditions, NVIDIA, Bill Gates, Khosla, BHP Ventures, Temasek.', date: 'Aug 2025' },
+  { company: 'Exodigo', event: 'SERIES B', badge: 'green', detail: '$96M Series B (Jul 2025) brings total to $214M; valuation doubled to ~$700M. AI underground utility mapping. Investors: Zeev Ventures, Greenfield Partners.', date: 'Jul 2025' },
+  { company: 'Gravis Robotics', event: 'FUNDING', badge: 'blue', detail: '~$23M round (Nov 2025) led by IQ Capital & Zacua Ventures; Holcim strategic investor. ETH Zurich spinout powering DEVELON Real X. Deployed in 7 countries.', date: 'Nov 2025' }
+];
+
+const startups = [
+  { name: 'Bedrock Robotics', status: 'Active — Scaling Fast', color: 'green', funding: '$350M+ total · ~$1.75B valuation', round: '$270M Series B (Feb 2026)', founded: '2024, San Francisco', founders: 'Boris Sofman + ex-Waymo team', product: '"Operator" same-day reversible retrofit for excavators/dozers/loaders. Supervised autonomy; targeting operator-less 2026.', traction: '65,000+ cu yds with Sundt Construction (Phoenix); Champion Site Prep; Zachry', investors: 'CapitalG, NVIDIA, Tishman Speyer, 8VC, NEA', url: 'https://www.bedrockrobotics.com' },
+  { name: 'FieldAI', status: 'Active — Well-Funded', color: 'green', funding: '$405M raised · ~$2B valuation', round: 'Two consecutive rounds (Aug 2025)', founded: 'Irvine, CA', founders: 'DARPA challenge pedigree', product: 'Physics-first, risk-aware robot foundation models ("universal robot brains") for field/industrial robots incl. construction & mining.', traction: 'Cross-industry industrial deployment', investors: 'Bezos Expeditions, NVIDIA, Bill Gates, Khosla, BHP Ventures, Temasek, Intel Capital', url: 'https://www.fieldai.com' },
+  { name: 'Exodigo', status: 'Active — Strong Growth', color: 'green', funding: '$214M total · ~$700M valuation', round: '$96M Series B (Jul 2025)', founded: '2021, Israel/US', founders: '—', product: 'AI + multi-sensor non-intrusive underground utility mapping. Not autonomous excavation — AI subsurface mapping/survey.', traction: 'National Grid, LA Metro, California High-Speed Rail', investors: 'Zeev Ventures, Greenfield Partners, 10D, Square Peg', url: 'https://www.exodigo.com' },
+  { name: 'Gravis Robotics', status: 'Active — Commercial', color: 'green', funding: '~$23M raised', round: 'Nov 2025 (IQ Capital, Zacua, Holcim)', founded: '2022, Zurich (ETH spinout)', founders: 'ETH Zurich spinout', product: 'Retrofit "Rack" for excavators/loaders; learning-based control. Powers DEVELON Real X autonomous excavators.', traction: '7 countries; Manchester Airport (Taylor Woodrow); Flannery rental; Holcim quarry pilots', investors: 'IQ Capital, Zacua Ventures, Holcim', url: 'https://www.gravisrobotics.com' },
+  { name: 'Dusty Robotics', status: 'Active', color: 'green', funding: '~$68M total', round: '$45M Series B (~Feb 2024)', founded: '2018, SF Bay Area', founders: 'Tessa Lau (CEO), Philipp Herget', product: 'FieldPrinter BIM-to-field layout printing robot. Lease/subscription only. Concrete pricing: $1,250/day, $15–18K/mo.', traction: 'Turner Construction; Jenco ($80K savings); Skanska, Truebeck', investors: 'Scale Venture Partners, Baseline, Canaan', url: 'https://www.dustyrobotics.com' },
+  { name: 'Built Robotics', status: 'Active', color: 'green', funding: '~$137M total (incl. debt)', round: '$64M Series C (Apr 2022)', founded: '2016, San Francisco', founders: 'Noah Ready-Campbell (CEO), Andrew Liang', product: 'Exosystem retrofit + RPD 35 solar pile-driving robot. Per-pile RaaS. IUOE training partnership.', traction: '25+ deployments; 30,000+ safe hours; solar piling focus', investors: 'Founders Fund, NEA, Tiger Global', url: 'https://www.builtrobotics.com' },
+  { name: 'Doxel', status: 'Active — Modest Scale', color: 'blue', funding: '~$56.5M total · ~$3.9M revenue', round: '$40M Series B (2020)', founded: 'Redwood City, CA', founders: 'Robin Singh (CEO), Saurabh Ladha', product: 'Repositioned to "Real-Time Construction Optimization." Data-center push (Stream Data Centers, Aug 2025). "Doxel WELD" pivot NOT confirmed.', traction: 'Layton, Sundt, DPR, QTS Data Centers, Scripps Health', investors: 'Insight Partners, Andreessen Horowitz', url: 'https://www.doxel.ai' },
+  { name: 'SafeAI (→ Pronto → Atoms)', status: 'Acquired', color: 'purple', funding: '~$59M raised (pre-acquisition)', round: 'Acquired by Pronto Jul 2025', founded: 'Milpitas, CA (Bibhrajit Halder)', founders: 'Bibhrajit Halder', product: 'Autonomous heavy-equipment retrofit; ASIL D certified. Now Pronto\'s multi-sensor premium tier (Pronto itself now Atoms Mining).', traction: 'MacLean Engineering, Obayashi (historical)', investors: 'Caterpillar Venture Capital, Autotech, Brick & Mortar', url: 'https://pronto.ai' },
+  { name: 'Scaled Robotics / Naska.AI', status: 'Shut Down / Liquidation', color: 'red', funding: 'Seed-stage', round: '—', founded: 'Barcelona, Spain', founders: '—', product: 'AI + robot construction progress monitoring (reality capture vs. BIM). Spanish entity in liquidation ("en Liquidación").', traction: 'Historical (Autodesk Platform Services story)', investors: '—', url: 'https://naska.ai' }
+];
+
+
+const roiCases = [
+  {
+    title: '🚛 Autonomous Haulage (Mining/Quarry)',
+    color: '#f59e0b',
+    items: [
+      { label: 'Cost per ton', val: '<strong>~20% improvement</strong> in payload-per-truck-hour vs. manned operations' },
+      { label: 'Safety', val: '<strong>Zero fatalities</strong> across Komatsu AHS history; Hitachi: 144,000 hrs zero LTI' },
+      { label: 'Scale', val: 'Economically viable at <strong>10+ trucks</strong>; strongest ROI at 30+ trucks' },
+      { label: 'Productivity', val: 'Eliminates shift changes, breaks, fatigue — true <strong>24/7 continuous operation</strong>' },
+      { label: 'Route optimization', val: 'AI routing raises productivity <strong>25–30%</strong> vs. human-directed crews' },
+      { label: 'Best for', val: 'Large open-pit mines, quarries with defined haul routes, bulk earthmoving' }
+    ]
+  },
+  {
+    title: '📐 Grade Control (Dozers, Graders, Excavators)',
+    color: '#3b82f6',
+    items: [
+      { label: 'Productivity', val: '<strong>30–50% reduction in passes</strong> to achieve final grade' },
+      { label: 'Cost access', val: 'Most accessible autonomous tech: <strong>$15K–$50K retrofit</strong> on any machine' },
+      { label: 'Labor', val: 'Lower-skilled operators can achieve spec; reduces need for grade checkers' },
+      { label: 'Staking', val: 'Eliminates blue-tops and grade stakes — saves days of survey work per project' },
+      { label: 'Adoption', val: 'Mainstream in infrastructure; <strong>often specified in bid requirements</strong>' },
+      { label: 'Best for', val: 'Road construction, large grading projects, all precision earthwork' }
+    ]
+  },
+  {
+    title: '⛏️ Autonomous Excavation & Piling',
+    color: '#10b981',
+    items: [
+      { label: 'Operation', val: 'Built Robotics: <strong>24/7 operation</strong> on solar piling — compresses project timelines' },
+      { label: 'Safety', val: '<strong>30,000+ hours, zero jobsite injuries</strong> (Built Robotics commercial record)' },
+      { label: 'Labor', val: 'Reduces reliance on 2–3 operators per shift for repetitive excavation tasks' },
+      { label: 'Capital raised', val: '<strong>$114 million</strong> raised — strong investor confidence in commercial viability' },
+      { label: 'IUOE partnership', val: 'Training 400,000 union members — union buy-in de-risks labor relations' },
+      { label: 'Best for', val: 'Solar piling (proven), high-volume repetitive excavation, hazardous zones' }
+    ]
+  },
+  {
+    title: '🛸 Drone Surveying',
+    color: '#8b5cf6',
+    items: [
+      { label: 'Cost vs. survey crew', val: '<strong>5–10x cost reduction</strong> for routine topographic surveys' },
+      { label: 'Frequency', val: 'Daily or weekly surveys vs. monthly with traditional crew' },
+      { label: 'Accuracy', val: 'Sub-2 cm with RTK GPS + ground control points' },
+      { label: 'Skydio ROI', val: '<strong>$800K+ cost avoidance</strong> at Ohio DOT bridge inspection program' },
+      { label: 'Speed', val: '<strong>60% faster inspections</strong> (Skydio documented case study)' },
+      { label: 'Best for', val: 'All construction sites; stockpile measurement; progress documentation' }
+    ]
+  },
+  {
+    title: '🖨️ BIM Layout Robots (Dusty Robotics)',
+    color: '#ef4444',
+    items: [
+      { label: 'Speed', val: '<strong>10x faster</strong>: 10,000–15,000 sq ft/day vs. 1,000–3,000 manually' },
+      { label: 'Cost savings', val: '<strong>$80,000 direct savings</strong> on single facility (Jenco case study)' },
+      { label: 'Layout to site', val: 'Reduces total layout from months to days' },
+      { label: 'Error elimination', val: 'Eliminates human layout errors and rework' },
+      { label: 'Multi-trade', val: 'Prints all trades simultaneously — no re-layout conflicts' },
+      { label: 'Best for', val: 'Large commercial/industrial buildings, data centers, healthcare facilities' }
+    ]
+  },
+  {
+    title: '🗺️ Underground Mapping (Exodigo)',
+    color: '#f59e0b',
+    items: [
+      { label: 'Strike avoidance', val: 'Average utility strike: <strong>$50,000–$200,000+</strong> in damage and project delays' },
+      { label: 'Safety', val: 'Non-intrusive mapping identifies utility-free zones for safe excavation' },
+      { label: 'Schedule', val: 'Eliminates utility-strike redesigns and change orders' },
+      { label: 'Funding', val: '<strong>$96M Series B</strong>; customers include National Grid, LA Metro, CHSR' },
+      { label: 'Method', val: 'No digging required — multi-sensor geophysical + AI signal fusion' },
+      { label: 'Best for', val: 'Urban excavation, any infrastructure project in utility-dense corridors' }
+    ]
+  },
+  {
+    title: '📊 AI Progress Monitoring (Doxel)',
+    color: '#3b82f6',
+    items: [
+      { label: 'Delivery speed', val: '<strong>11% faster project delivery</strong> (Doxel client portfolio data)' },
+      { label: 'Cost reduction', val: '<strong>16% reduction in monthly project costs</strong>' },
+      { label: 'Time savings', val: '<strong>95% less time</strong> tracking and communicating progress' },
+      { label: 'BIM comparison', val: 'AI auto-compares 3D scans to BIM — no manual markup required' },
+      { label: 'Setup time', val: 'Operational in under <strong>2 weeks</strong> from BIM submission' },
+      { label: 'Best for', val: 'Large commercial/institutional projects with complex BIM models' }
+    ]
+  }
+];
+
+const marketData = {
+  overview: [
+    { label: '2025 Market Size', val: '$5.31 billion' },
+    { label: '2030 Market Size', val: '$9.49 billion' },
+    { label: 'CAGR 2025–2030', val: '12.32%' },
+    { label: 'Asia-Pacific CAGR', val: '12.51% (fastest)' },
+    { label: 'North America CAGR', val: '12.42%' },
+    { label: 'Semi-autonomous share (2024)', val: '69.75% of revenue' }
+  ],
+  segments: [
+    { label: 'Earthmoving equipment', val: '47.18%', pct: 47 },
+    { label: 'Infrastructure application', val: '42.05%', pct: 42 },
+    { label: 'Heavy equipment (>11T)', val: '53.34%', pct: 53 },
+    { label: 'ICE propulsion', val: '74.36%', pct: 74 },
+    { label: 'New equipment sales', val: '65.64%', pct: 66 },
+    { label: '250–500 HP power range', val: '50.26%', pct: 50 }
+  ],
+  leaders: [
+    { rank: 1, name: 'Caterpillar Inc.', url: 'https://www.cat.com' },
+    { rank: 2, name: 'Komatsu Ltd.', url: 'https://www.komatsu.com' },
+    { rank: 3, name: 'Deere & Company', url: 'https://www.deere.com' },
+    { rank: 4, name: 'Volvo Construction Equipment', url: 'https://www.volvoce.com' },
+    { rank: 5, name: 'Hitachi Construction Machinery', url: 'https://www.hitachicm.com' }
+  ]
+};
+
+const drivers = [
+  { title: 'Labor Shortage', impact: '+2.5%', positive: true, desc: '2.2M worker gap projected in North America by 2026; contractors deploy autonomous excavators to cut reliance on 2–3 operators per shift; 24/7 operation improves asset utilization.' },
+  { title: 'OEM Retrofit Kits', impact: '+1.8%', positive: true, desc: 'Retrofit autonomy packages cut implementation costs 40–60% vs. new equipment; machine-agnostic systems avoid vendor lock-in; rental fleets benefit from portable autonomy.' },
+  { title: 'Battery Cost Decline', impact: '+1.6%', positive: true, desc: 'Battery pack prices fell below $100/kWh in 2024; projected sub-$70/kWh by 2030; electric drivetrains simplify motion control for unmanned systems.' },
+  { title: 'Carbon-linked Procurement', impact: '+1.2%', positive: true, desc: 'EU Green Public Procurement rules factor whole-life carbon into bid scoring; Netherlands CO2 Performance Ladder; Canada awards tender points for zero-operator equipment.' },
+  { title: 'AI Fleet Orchestration', impact: '+0.9%', positive: true, desc: 'Coordinated autonomous fleets surpassed 1M meters of automated drilling; AI task sequencing raises productivity 25–30% vs. human-directed crews; predictive maintenance cuts downtime.' },
+  { title: 'Defense-funded Sensor Fusion', impact: '+0.7%', positive: true, desc: 'Defense-derived sensor fusion and AI companies courting OEMs for co-development; military-to-construction technology transfer expected over 4+ year horizon.' },
+  { title: 'Fragmented Topography (GNSS/LiDAR)', impact: '–1.4%', positive: false, desc: 'Urban canyons and mountainous terrain degrade GNSS reliability; LiDAR occlusion in complex environments; limits autonomous operation to defined zones.' },
+  { title: 'Unharmonized Safety Regulations', impact: '–0.8%', positive: false, desc: '50 US state frameworks create duplicative certification loops; EU country-level rules require multiple certifications; ISO 3691-4 inconsistently applied to construction.' },
+  { title: 'Data-Ownership Disputes', impact: '–0.6%', positive: false, desc: 'EPC contractors, OEMs, and tech vendors dispute ownership of machine-generated data; legal uncertainty slows enterprise adoption on multi-party contracts.' },
+  { title: 'Battery Supply Constraints', impact: '–0.4%', positive: false, desc: 'Scarcity of ruggedized high-capacity packs (>600 kWh) for large equipment; supply concentrated in Asia-Pacific; constrains large-format electric-autonomous builds.' }
+];
+
+const timeline = [
+  { date: 'Feb 2026', company: 'Bedrock Robotics', desc: 'Raised $270M Series B (on top of $80M in July 2025) reaching $350M+ total at ~$1.75B valuation. Ex-Waymo founders; "Operator" same-day retrofit kit for excavators/dozers/loaders. Backers: CapitalG, NVIDIA, Tishman Speyer.' },
+  { date: 'Jan 2026', company: 'Caterpillar (CES 2026)', desc: 'Unveiled "The Next Era of Autonomy in Construction" — autonomous Excavators, Loaders, Haul Trucks, Dozers, and Compactors plus VisionLink/MineStar site optimization. Claims Level 4 autonomy; Luminar Iris LiDAR. To be spotlighted at CONEXPO 2026.' },
+  { date: 'Q1 2026', company: 'Atoms acquires Pronto AI', desc: 'Travis Kalanick\'s physical-AI company Atoms (ex-CloudKitchens) acquired Pronto AI, which now anchors the "Atoms Mining" division. Pronto had itself acquired SafeAI in July 2025.' },
+  { date: 'Nov 2025', company: 'Gravis Robotics', desc: 'ETH Zurich spinout closed ~$23M (IQ Capital, Zacua Ventures, Holcim strategic). Retrofit "Rack" powers DEVELON\'s Real X autonomous excavators; deployed across 7 countries including Manchester Airport.' },
+  { date: 'Sep 2025', company: 'Komatsu + TIER IV + EARTHBRAIN', desc: 'Announced collaboration to develop autonomous HM400 articulated dump truck and HD785 rigid dump truck for civil/quarry sites in Japan, targeting practical use by FY2027. Built on TIER IV\'s Autoware.' },
+  { date: 'Aug 2025', company: 'FieldAI', desc: 'Raised $405M across two rounds at ~$2B valuation for physics-first robot foundation models spanning industrial and construction robots. Backers: Bezos Expeditions, NVIDIA, Bill Gates, Khosla, BHP Ventures.' },
+  { date: 'Jul 2025', company: 'Caterpillar × Luck Stone', desc: 'Autonomous Cat 777 reached 1 million tons hauled at Bull Run Quarry (VA) — an aggregates-industry first, validating the mining-to-construction autonomy transition.' },
+  { date: 'Jul 2025', company: 'Pronto acquires SafeAI', desc: 'Pronto.ai acquired SafeAI (ASIL D-certified autonomous retrofit tech), folding it into a multi-sensor premium tier alongside Pronto\'s camera-first AHS. SafeAI was backed by Caterpillar Venture Capital.' },
+  { date: 'Jul 2025', company: 'Exodigo', desc: 'Closed $96M Series B (total $214M), doubling valuation to ~$700M for AI non-intrusive underground utility mapping. Customers: National Grid, LA Metro, California High-Speed Rail.' },
+  { date: 'Apr 2025', company: 'bauma 2025 (Munich)', desc: 'Major autonomy reveals: Komatsu iMC 3.0 (PC220LCi-12, 3D boundary control); DEVELON Real X autonomous excavators (w/ Gravis); Liebherr Autonomous Operations wheel loader (Innovation Award); Volvo CE full-size electric haulers.' },
+  { date: 'Jan 2025', company: 'John Deere (CES 2025)', desc: 'Revealed 460 P-Tier Autonomous Articulated Dump Truck for quarries using second-generation autonomy kit (computer vision + AI + 16-camera pods). Stack built on Blue River Technology + Bear Flag Robotics.' },
+  { date: 'Nov 2024', company: 'Caterpillar', desc: 'Demonstrated first autonomous Cat 777 trucks at Luck Stone\'s Bull Run quarry — first-ever fully autonomous aggregates quarry deployment, opening the path from mining to general construction.' },
+  { date: '2024', company: 'Komatsu AHS', desc: 'Fleet surpassed 600+ autonomous trucks deployed globally; billions of tonnes moved since 2008 introduction with zero fatalities across AHS history.' }
+];
+
+const regulatory = [
+  {
+    title: '🌐 ISO 17757:2019 — The Key Standard',
+    items: [
+      { std: 'Scope', detail: '"Earth-moving machinery and mining — Autonomous and semi-autonomous machine system safety." Edition 2, ISO/TC 127/SC 2 (reviewed 2024). THE central standard for autonomous earthmoving; explicitly extends to construction worksites.' },
+      { std: 'Autonomous Machine Operating Zone (AMOZ)', detail: 'Requires a defined operating zone with access control — personnel and non-autonomous machines are managed at the boundary to prevent collisions.' },
+      { std: 'Object Detection + Protective Stop', detail: 'Mandates onboard object/obstacle detection with a protective stop function; risk-based functional safety over the full machine lifecycle.' },
+      { std: 'Exclusion', detail: 'Remote-control operation is covered separately by ISO 15817, not ISO 17757.' }
+    ]
+  },
+  {
+    title: '🇪🇺 EU Machinery Regulation 2023/1230',
+    items: [
+      { std: 'Effective Date', detail: 'Applies 14 January 2027, directly repealing the Machinery Directive 2006/42/EC. A directly-applicable Regulation (no national transposition needed).' },
+      { std: 'Autonomous Machinery (Annex III)', detail: 'Defines "autonomous mobile machinery," "supervisor," and "supervisory function." Recital 12 explicitly names unstructured environments "for example construction sites."' },
+      { std: 'Zone or Detect-and-Stop (§3.3.3)', detail: 'Mandates either an enclosed zone with peripheral protection OR obstacle-detection with automatic protective stop — the EU near-mirror of ISO 17757\'s AMOZ.' },
+      { std: 'Mandatory Third-Party Assessment', detail: 'ML-based self-evolving safety functions require notified-body conformity assessment — self-certification (Module A) is NOT allowed (Annex I Part A items 5–6).' }
+    ]
+  },
+  {
+    title: '🇺🇸 US Federal — OSHA & Standards',
+    items: [
+      { std: 'OSHA General Duty Clause §5(a)(1)', detail: 'No autonomous/robotics-specific OSHA standard as of mid-2026. Enforcement runs on the General Duty Clause plus existing 29 CFR 1926/1910 and consensus standards. No autonomous-construction rulemaking evident.' },
+      { std: 'ANSI/ITSDF B56.5', detail: 'Safety standard for driverless/automatic guided industrial vehicles — US counterpart to ISO 3691-4:2023; provides the US machine-safety baseline for driverless equipment.' },
+      { std: 'ANSI B11 Series', detail: 'Machinery safety requirements incl. B11.26 functional safety; increasingly referenced in autonomous equipment specifications for owner confidence.' },
+      { std: 'UL 4600', detail: 'Standard for safety of autonomous products; referenced for construction equipment compliance validation and third-party certification.' }
+    ]
+  },
+  {
+    title: '⚙️ Functional Safety & Levels',
+    items: [
+      { std: 'ISO 13849 (4th ed. 2023)', detail: 'Safety-related parts of control systems; Performance Levels a–e, Categories B/1–4. Not designed for self-evolving ML — a gap EU 2023/1230 fills.' },
+      { std: 'IEC 61508', detail: 'Functional safety of electrical/electronic systems; Safety Integrity Levels SIL 1–4. Foundation for autonomous machine control-system safety.' },
+      { std: 'SAE J3016', detail: 'On-road automation Levels 0–5; off-highway borrows the levels informally, but ISO 17757\'s ASAM framework governs off-road/construction autonomy.' },
+      { std: 'Caterpillar Level 4 claim', detail: 'Cat claims to be among the first to deliver Level 4 autonomy for construction (CES 2026) — no operator required within a defined operational design domain.' }
+    ]
+  },
+  {
+    title: '⚖️ Liability & International',
+    items: [
+      { std: 'EU Product Liability Directive 2024/2853', detail: 'Revised PLD eases AI/software liability claims — relevant to autonomous equipment incident liability across the EU.' },
+      { std: 'State-Level (US)', detail: 'US AV laws (Nevada first, 2011) are public-road/motor-vehicle regimes and do not squarely cover closed-site construction equipment; site operation runs via employer OSH duties.' },
+      { std: 'Australia', detail: 'Mining-heavy; EMESRT and state WHS frameworks provide the most mature autonomous-equipment safety practice globally (haul-truck AHS deployments).' },
+      { std: 'Japan', detail: 'On-road Level 4 permitted since 2023; MLIT i-Construction program drives construction automation; Komatsu autonomous ADT/rigid-truck target FY2027.' }
+    ]
+  }
+];
+
+// ─── RENDER FUNCTIONS ─────────────────────────────────────────────────────────
+
+let activeCategory = 'all';
+let searchTerm = '';
+
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  let filtered = products;
+
+  if (activeCategory !== 'all') {
+    filtered = filtered.filter(p => p.cat === activeCategory);
+  }
+  if (searchTerm) {
+    const term = searchTerm.toLowerCase();
+    filtered = filtered.filter(p =>
+      p.name.toLowerCase().includes(term) ||
+      p.company.toLowerCase().includes(term) ||
+      p.desc.toLowerCase().includes(term) ||
+      p.useCase.toLowerCase().includes(term) ||
+      (p.tags || []).some(t => t.toLowerCase().includes(term))
+    );
+  }
+
+  grid.innerHTML = filtered.map(p => `
+    <div class="product-card">
+      <div class="pc-header">
+        <div>
+          <div class="pc-title">${p.name}</div>
+          <div class="pc-company">${p.company}</div>
+        </div>
+        <span class="badge badge-${p.maturityColor}">${p.maturity}</span>
+      </div>
+      <div class="pc-desc">${p.desc}</div>
+      <div class="pc-rows">
+        <div class="pc-row"><span class="pc-row-label">Use Case</span><span class="pc-row-val">${p.useCase}</span></div>
+        <div class="pc-row"><span class="pc-row-label">Deployment</span><span class="pc-row-val">${p.deployment}</span></div>
+        <div class="pc-row"><span class="pc-row-label">Pricing</span><span class="pc-row-val amber">${p.pricing}</span></div>
+        <div class="pc-row"><span class="pc-row-label">Business Case</span><span class="pc-row-val">${p.businessCase}</span></div>
+        ${p.extra ? `<div class="pc-row"><span class="pc-row-label">Key Facts</span><span class="pc-row-val green">${p.extra}</span></div>` : ''}
+      </div>
+      <div class="pc-footer">
+        ${(p.tags || []).map(t => `<span class="badge badge-blue">${t}</span>`).join('')}
+        <a href="${p.url}" target="_blank" rel="noopener" class="pc-link" style="margin-left:auto">${p.url.replace('https://', '')}</a>
+      </div>
+    </div>
+  `).join('') || '<p style="color:var(--muted); grid-column: 1/-1;">No results match your search.</p>';
+}
+
+function renderPricing() {
+  const tbody = document.getElementById('pricingTable');
+  tbody.innerHTML = pricingData.map(p => `
+    <tr>
+      <td><strong>${p.product}</strong></td>
+      <td>${p.company}</td>
+      <td><span class="badge badge-blue">${p.cat}</span></td>
+      <td style="color:var(--muted)">${p.model}</td>
+      <td style="color:var(--accent); font-weight:700">${p.cost}</td>
+      <td><a href="${p.url}" target="_blank" rel="noopener">↗ Visit</a></td>
+    </tr>
+  `).join('');
+}
+
+function renderROI() {
+  const grid = document.getElementById('roiGrid');
+  grid.innerHTML = roiCases.map(c => `
+    <div class="roi-card">
+      <h3 style="color:${c.color}">${c.title}</h3>
+      ${c.items.map(i => `
+        <div class="roi-item">
+          <span class="bullet">▶</span>
+          <span><strong>${i.label}:</strong> ${i.val}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function renderMarket() {
+  const grid = document.getElementById('marketGrid');
+  grid.innerHTML = `
+    <div class="market-card">
+      <h3>📊 Market Overview</h3>
+      ${marketData.overview.map(r => `
+        <div class="market-row">
+          <span class="market-row-label">${r.label}</span>
+          <span class="market-row-val">${r.val}</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="market-card">
+      <h3>🍕 Market Segments (2024)</h3>
+      ${marketData.segments.map(s => `
+        <div style="padding:7px 0; border-bottom:1px solid var(--border); font-size:0.82rem;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span style="color:var(--muted)">${s.label}</span>
+            <span style="font-weight:700">${s.val}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${s.pct}%"></div></div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="market-card">
+      <h3>🏆 Industry Leaders</h3>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:14px">Source: Mordor Intelligence 2025</p>
+      ${marketData.leaders.map(l => `
+        <div class="market-row">
+          <span class="market-row-label">#${l.rank} &nbsp;<a href="${l.url}" target="_blank" rel="noopener" style="color:var(--accent2); font-weight:600">${l.name}</a></span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  const driversGrid = document.getElementById('driversGrid');
+  const restraintsGrid = document.getElementById('restraintsGrid');
+  const posDrivers = drivers.filter(d => d.positive);
+  const negDrivers = drivers.filter(d => !d.positive);
+
+  driversGrid.innerHTML = posDrivers.map(d => `
+    <div class="driver-card">
+      <h3><span class="impact impact-pos">${d.impact} CAGR</span> &nbsp;${d.title}</h3>
+      <p>${d.desc}</p>
+    </div>
+  `).join('');
+
+  restraintsGrid.innerHTML = negDrivers.map(d => `
+    <div class="driver-card">
+      <h3><span class="impact impact-neg">${d.impact} CAGR</span> &nbsp;${d.title}</h3>
+      <p>${d.desc}</p>
+    </div>
+  `).join('');
+}
+
+function renderTimeline() {
+  const list = document.getElementById('timelineList');
+  list.innerHTML = timeline.map(t => `
+    <div class="tl-item">
+      <div class="tl-date">${t.date}</div>
+      <div class="tl-content">
+        <div class="tl-co">${t.company}</div>
+        <div class="tl-desc">${t.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderRegulatory() {
+  const grid = document.getElementById('regGrid');
+  grid.innerHTML = regulatory.map(r => `
+    <div class="reg-card">
+      <h3>${r.title}</h3>
+      ${r.items.map(i => `
+        <div class="reg-item">
+          <strong>${i.std}</strong>
+          <span>${i.detail}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function renderLandscape() {
+  const maBody = document.getElementById('maTable');
+  maBody.innerHTML = maEvents.map(m => `
+    <tr>
+      <td><strong>${m.company}</strong></td>
+      <td><span class="badge badge-${m.badge}">${m.event}</span></td>
+      <td style="color:var(--muted)">${m.detail}</td>
+      <td style="color:var(--accent); font-weight:700; white-space:nowrap">${m.date}</td>
+    </tr>
+  `).join('');
+
+  const grid = document.getElementById('startupGrid');
+  grid.innerHTML = startups.map(s => `
+    <div class="product-card">
+      <div class="pc-header">
+        <div>
+          <div class="pc-title">${s.name}</div>
+          <div class="pc-company">${s.founded}</div>
+        </div>
+        <span class="badge badge-${s.color}">${s.status}</span>
+      </div>
+      <div class="pc-rows">
+        <div class="pc-row"><span class="pc-row-label">Funding</span><span class="pc-row-val amber">${s.funding}</span></div>
+        <div class="pc-row"><span class="pc-row-label">Latest Round</span><span class="pc-row-val">${s.round}</span></div>
+        ${s.founders !== '—' ? `<div class="pc-row"><span class="pc-row-label">Founders</span><span class="pc-row-val">${s.founders}</span></div>` : ''}
+        <div class="pc-row"><span class="pc-row-label">Product</span><span class="pc-row-val">${s.product}</span></div>
+        <div class="pc-row"><span class="pc-row-label">Traction</span><span class="pc-row-val green">${s.traction}</span></div>
+        ${s.investors !== '—' ? `<div class="pc-row"><span class="pc-row-label">Investors</span><span class="pc-row-val">${s.investors}</span></div>` : ''}
+      </div>
+      <div class="pc-footer">
+        <a href="${s.url}" target="_blank" rel="noopener" class="pc-link" style="margin-left:auto">${s.url.replace('https://', '')}</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── NAV & FILTER ─────────────────────────────────────────────────────────────
+
+function showTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function setCategory(cat, btn) {
+  activeCategory = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts();
+}
+
+function filterProducts() {
+  searchTerm = document.getElementById('productSearch').value;
+  renderProducts();
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────────
+
+renderProducts();
+renderPricing();
+renderROI();
+renderMarket();
+renderTimeline();
+renderRegulatory();
+renderLandscape();
+</script>
+</body>
+</html>
